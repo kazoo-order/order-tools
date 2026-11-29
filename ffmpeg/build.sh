@@ -1,6 +1,6 @@
 #!/bin/sh
 # ffmpeg 9.0.1, LGPL, static: ffmpeg and ffprobe for order's gate setup.
-# Run inside alpine (the workflow pins the image). Writes $OUT/ffmpeg-9.0.1-linux-$ARCH.tar.gz.
+# Run inside alpine (the workflow pins the image). Writes $OUT/ffmpeg-9.0.1-$ARCH.tar.gz.
 set -eu
 VERSION=9.0.1
 SOURCE_SHA256=cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635
@@ -24,7 +24,7 @@ grep -q '^#define CONFIG_GPL 0' config.h
 grep -q '^#define CONFIG_NONFREE 0' config.h
 make -j"$(nproc)"
 
-dir="ffmpeg-$VERSION-linux-$ARCH"
+dir="ffmpeg-$VERSION-$ARCH"
 mkdir -p "$work/$dir"
 cp ffmpeg ffprobe LICENSE.md COPYING.LGPLv2.1 "$work/$dir/"
 strip "$work/$dir/ffmpeg" "$work/$dir/ffprobe"
