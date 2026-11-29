@@ -1,0 +1,53 @@
+name: ffmpeg
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [ffmpeg/**, .github/workflows/ffmpeg.yml]
+
+permissions: {}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {arch: linux-amd64, runner: ubuntu-24.04}
+          - {arch: linux-arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker run --rm -e ARCH=${{ matrix.arch }} -e OUT=/out -v "$PWD/ffmpeg:/build:ro" -v "$RUNNER_TEMP/out:/out" alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f /build/build.sh
+      - run: sha256sum "$RUNNER_TEMP"/out/*.tar.gz | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ffmpeg-${{ matrix.arch }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: ${{ runner.temp }}/in
+          merge-multiple: true
+      - working-directory: ${{ runner.temp }}/in
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum ffmpeg-9.0.1-linux-*.tar.gz ffmpeg-9.0.1.tar.xz > SHA256SUMS
+          cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create ffmpeg-9.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "ffmpeg 9.0.1, LGPL, static" \
+            --notes "Built by ffmpeg/build.sh at $GITHUB_SHA from ffmpeg-9.0.1.tar.xz (attached, its sha256 in SHA256SUMS and the script). LGPL v2.1 or later: LICENSE.md and COPYING.LGPLv2.1 are attached; no --enable-gpl, no --enable-nonfree." \
+            ffmpeg-9.0.1-linux-amd64.tar.gz ffmpeg-9.0.1-linux-arm64.tar.gz ffmpeg-9.0.1.tar.xz LICENSE.md COPYING.LGPLv2.1 SHA256SUMS
