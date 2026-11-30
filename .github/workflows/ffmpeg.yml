@@ -47,7 +47,7 @@ jobs:
         run: |
           sha256sum ffmpeg-9.0.1-linux-*.tar.gz ffmpeg-9.0.1.tar.xz > SHA256SUMS
           cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
-          gh release create ffmpeg-9.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "ffmpeg 9.0.1, LGPL, static" \
-            --notes "Built by ffmpeg/build.sh at $GITHUB_SHA from ffmpeg-9.0.1.tar.xz (attached, its sha256 in SHA256SUMS and the script). LGPL v2.1 or later: LICENSE.md and COPYING.LGPLv2.1 are attached; no --enable-gpl, no --enable-nonfree." \
+          gh release create ffmpeg-9.0.1-2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "ffmpeg 9.0.1, LGPL, static, with LAME (build 2)" \
+            --notes "Built by ffmpeg/build.sh at $GITHUB_SHA from ffmpeg-9.0.1.tar.xz (attached, its sha256 in SHA256SUMS and the script). LGPL v2.1 or later: LICENSE.md and COPYING.LGPLv2.1 are attached; no --enable-gpl, no --enable-nonfree. Build 2 adds LAME (LGPL, statically linked) for MP3 encoding; its source is alpine's lame package." \
             ffmpeg-9.0.1-linux-amd64.tar.gz ffmpeg-9.0.1-linux-arm64.tar.gz ffmpeg-9.0.1.tar.xz LICENSE.md COPYING.LGPLv2.1 SHA256SUMS
